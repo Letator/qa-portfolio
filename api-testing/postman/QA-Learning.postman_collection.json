@@ -1,0 +1,502 @@
+{
+  "info": {
+    "_postman_id": "770ebab4-5a86-4c82-9ca5-d926c3d6efeb",
+    "name": "QA Learning",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53202759",
+    "_collection_link": "https://go.postman.co/collection/53202759-770ebab4-5a86-4c82-9ca5-d926c3d6efeb?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get all users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const users = pm.response.json();",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(users).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"First user ID is saved\", function () {",
+              "    pm.expect(users).to.be.an(\"array\");",
+              "    pm.expect(users.length).to.be.above(0);",
+              "",
+              "    pm.collectionVariables.set(\"testUserId\", users[0].id);",
+              "",
+              "    pm.expect(pm.collectionVariables.get(\"testUserId\"))",
+              "        .to.eql(users[0].id);",
+              "});",
+              "",
+              "pm.test(\"All user IDs are unique and numeric\", function () {",
+              "    pm.expect(users).to.be.an(\"array\");",
+              "",
+              "    const ids = users.map(user => user.id);",
+              "",
+              "    pm.expect(ids.every(id => Number.isInteger(id))).to.be.true;",
+              "    pm.expect(new Set(ids).size).to.eql(users.length);",
+              "});",
+              "",
+              "pm.test(\"All user names are not empty\", function () {",
+              "    pm.expect(users).to.be.an(\"array\");",
+              "",
+              "    const allNamesValid = users.every(user =>",
+              "        typeof user.name === \"string\" &&",
+              "        user.name.trim() !== \"\"",
+              "    );",
+              "",
+              "    pm.expect(allNamesValid).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"All emails match the basic email format\", function () {",
+              "    pm.expect(users).to.be.an(\"array\");",
+              "",
+              "    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;",
+              "",
+              "    const allEmailsValid = users.every(user =>",
+              "        typeof user.email === \"string\" &&",
+              "        emailRegex.test(user.email)",
+              "    );",
+              "",
+              "    pm.expect(allEmailsValid).to.be.true;",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get user by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"User ID matches testUserId variable\", function () {\n    const expectedUserId = pm.collectionVariables.get(\"testUserId\");\n\n    pm.expect(expectedUserId).to.not.be.oneOf([undefined, null, \"\"]);\n\n    const expectedId = Number(expectedUserId);\n\n    pm.expect(Number.isInteger(expectedId)).to.be.true;\n    pm.expect(pm.response.json().id).to.eql(expectedId);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{testUserId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{testUserId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const jsonData = pm.response.json();\r\n\r\n// Сохраняем ID созданного пользователя\r\npm.collectionVariables.set(\"userId\", jsonData.id);\r\n\r\n// Проверяем статус ответа\r\npm.test(\"Status code is 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\n// Проверяем наличие ID\r\npm.test(\"Response contains user ID\", function () {\r\n    pm.expect(jsonData).to.have.property(\"id\");\r\n});\r\n\r\n// Проверяем тип ID\r\npm.test(\"User ID is a number\", function () {\r\n    pm.expect(jsonData.id).to.be.a(\"number\");\r\n});\r\n\r\n// Проверяем, что переменная коллекции сохранила ID\r\npm.test(\"Collection variable userId is saved\", function () {\r\n    pm.expect(pm.collectionVariables.get(\"userId\")).to.eql(jsonData.id);\r\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.qabash.com/api/tools/sample-api/users",
+          "protocol": "https",
+          "host": [
+            "www",
+            "qabash",
+            "com"
+          ],
+          "path": [
+            "api",
+            "tools",
+            "sample-api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create user — Validation",
+      "item": [
+        {
+          "name": "Missing required fields — empty JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"Response explains required fields\", function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.include('\"name\" and \"email\" are required');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://www.qabash.com/api/tools/sample-api/users",
+              "protocol": "https",
+              "host": [
+                "www",
+                "qabash",
+                "com"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "sample-api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Name accepts a number — observed behavior",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Observed status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Numeric name is returned unchanged\", function () {",
+                  "    pm.expect(pm.response.json().name).to.eql(12345);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": 12345,\n    \"email\": \"test@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://www.qabash.com/api/tools/sample-api/users",
+              "protocol": "https",
+              "host": [
+                "www",
+                "qabash",
+                "com"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "sample-api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Email accepts a number — observed behavior",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Observed status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Numeric email is returned unchanged\", function () {",
+                  "    pm.expect(pm.response.json().email).to.eql(12345);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Test User\",\n    \"email\": 12345\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://www.qabash.com/api/tools/sample-api/users",
+              "protocol": "https",
+              "host": [
+                "www",
+                "qabash",
+                "com"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "sample-api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid email format is accepted — observed behavior",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Observed status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Invalid email string is returned unchanged\", function () {",
+                  "    pm.expect(pm.response.json().email).to.eql(\"not-an-email\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"not-an-email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://www.qabash.com/api/tools/sample-api/users",
+              "protocol": "https",
+              "host": [
+                "www",
+                "qabash",
+                "com"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "sample-api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Negative age is accepted — observed behavior",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Observed status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Negative age is returned unchanged\", function () {",
+                  "    pm.expect(pm.response.json().age).to.eql(-5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test@example.com\",\n    \"age\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://www.qabash.com/api/tools/sample-api/users",
+              "protocol": "https",
+              "host": [
+                "www",
+                "qabash",
+                "com"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "sample-api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Active accepts a string — observed behavior",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Observed status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"String active value is returned unchanged\", function () {",
+                  "    pm.expect(pm.response.json().active).to.eql(\"yes\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test@example.com\",\n    \"active\": \"yes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://www.qabash.com/api/tools/sample-api/users",
+              "protocol": "https",
+              "host": [
+                "www",
+                "qabash",
+                "com"
+              ],
+              "path": [
+                "api",
+                "tools",
+                "sample-api",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonplaceholder.typicode.com"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "testUserId",
+      "value": ""
+    }
+  ]
+}
